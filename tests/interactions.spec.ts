@@ -42,7 +42,7 @@ test.describe('desktop-only interactions', () => {
     await expect(page).toHaveURL(/#solutions$/);
     const section = page.locator('#solutions');
     await expect(section).toBeVisible();
-    await expect(section.getByText('Investment teams')).toBeVisible();
+    await expect(section.getByText('Investment, risk & compliance', { exact: true })).toBeVisible();
   });
 
 
