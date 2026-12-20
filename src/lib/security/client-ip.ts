@@ -7,6 +7,9 @@
 // We therefore trust only the leftmost XFF entry (or `x-real-ip`), never an
 // arbitrary client-supplied chain, and validate it as a real IP.
 //
+// On AWS Lightsail the proxy is Caddy (deploy/Caddyfile), which OVERWRITES both
+// headers with the connecting address, so the same rule holds there.
+//
 // A missing/invalid IP returns null; callers must still enforce account-based
 // limits so protection is never fully disabled by a spoofed/absent header.
 

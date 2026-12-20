@@ -1,0 +1,9 @@
+# HTTPS certificates are issued and renewed automatically for these hostnames.
+{$SITE_ADDRESSES} {
+	encode zstd gzip
+	reverse_proxy web:3000 {
+		# Login rate limits trust these headers, so never pass on a client's copy.
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Real-IP {remote_host}
+	}
+}

@@ -15,7 +15,7 @@ import { prisma } from "@/lib/db"
 export { EXPECTED_SCHEMA_VERSION } from "@/lib/report/schema-version"
 import { EXPECTED_SCHEMA_VERSION } from "@/lib/report/schema-version"
 
-export const WORKER_VERSION = process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 7) ?? "dev"
+export const WORKER_VERSION = (process.env.GIT_COMMIT_SHA ?? process.env.RAILWAY_GIT_COMMIT_SHA)?.slice(0, 7) ?? "dev"
 
 export const INSTANCE_ID = `${hostname()}-${process.pid}-${randomUUID().slice(0, 8)}`
 
