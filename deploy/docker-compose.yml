@@ -1,0 +1,52 @@
+# Runs on the Lightsail server from /opt/neer, next to Caddyfile and .env.
+name: neer
+
+x-app: &app
+  image: ${IMAGE:?set IMAGE to the image to run}
+  env_file: .env
+  init: true
+  restart: unless-stopped
+  logging: &logging
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  web:
+    <<: *app
+    environment:
+      AUTH_TRUST_HOST: "true"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  worker:
+    <<: *app
+    command: ["node", "--import", "tsx", "src/worker/index.ts"]
+    # A runaway PDF job must not take the website down with it.
+    mem_limit: 1g
+
+  # One-shot; run by deploy.sh before the new version starts.
+  migrate:
+    <<: *app
+    command: ["node_modules/.bin/prisma", "migrate", "deploy"]
+    restart: "no"
+    profiles: [tools]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESSES: ${SITE_ADDRESSES:?set SITE_ADDRESSES in .env}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *logging
+
+volumes:
+  caddy_data:
+  caddy_config:

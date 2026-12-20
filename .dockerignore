@@ -1,0 +1,16 @@
+.git
+.github
+.claude
+.next
+.data
+.storage
+node_modules
+tests
+playwright-report
+test-results
+playwright*.config.ts
+deploy
+docs
+.env
+.env.*
+*.pdf

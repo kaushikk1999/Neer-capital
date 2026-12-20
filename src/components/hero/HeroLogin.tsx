@@ -138,7 +138,7 @@ export function HeroLogin() {
           <div className="w-full border-t border-white/10" />
         </div>
         <div className="relative flex justify-center">
-          <span className="bg-[#0b1120] px-2 text-xs text-slate-500">{t('auth.orContinue')}</span>
+          <span className="bg-[#0b1120] px-2 text-xs text-slate-400">{t('auth.orContinue')}</span>
         </div>
       </div>
 

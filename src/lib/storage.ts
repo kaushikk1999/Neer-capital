@@ -5,10 +5,10 @@ import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, Head
 const PROVIDER = process.env.STORAGE_PROVIDER || "local"
 const ROOT = process.env.STORAGE_DIR || path.join(process.cwd(), ".storage")
 
-// R2 Config
-const s3Client = PROVIDER === "r2" ? new S3Client({
+// R2 and AWS S3 share the S3 API. R2 needs STORAGE_ENDPOINT; S3 needs STORAGE_REGION.
+const s3Client = PROVIDER === "r2" || PROVIDER === "s3" ? new S3Client({
   region: process.env.STORAGE_REGION || "auto",
-  endpoint: process.env.STORAGE_ENDPOINT,
+  endpoint: process.env.STORAGE_ENDPOINT || undefined,
   credentials: {
     accessKeyId: process.env.STORAGE_ACCESS_KEY_ID || "",
     secretAccessKey: process.env.STORAGE_SECRET_ACCESS_KEY || "",
@@ -24,7 +24,7 @@ function resolveKey(key: string): string {
 }
 
 export async function putObject(key: string, data: Buffer): Promise<void> {
-  if (PROVIDER === "r2" && s3Client) {
+  if (s3Client) {
     await s3Client.send(new PutObjectCommand({
       Bucket: BUCKET,
       Key: key,
@@ -39,12 +39,12 @@ export async function putObject(key: string, data: Buffer): Promise<void> {
 }
 
 export async function getObject(key: string): Promise<Buffer> {
-  if (PROVIDER === "r2" && s3Client) {
+  if (s3Client) {
     const response = await s3Client.send(new GetObjectCommand({
       Bucket: BUCKET,
       Key: key,
     }))
-    if (!response.Body) throw new Error("No body returned from R2")
+    if (!response.Body) throw new Error("No body returned from object storage")
     const bytes = await response.Body.transformToByteArray()
     return Buffer.from(bytes)
   }
@@ -53,7 +53,7 @@ export async function getObject(key: string): Promise<Buffer> {
 }
 
 export async function deleteObject(key: string): Promise<void> {
-  if (PROVIDER === "r2" && s3Client) {
+  if (s3Client) {
     try {
       await s3Client.send(new DeleteObjectCommand({
         Bucket: BUCKET,
@@ -73,7 +73,7 @@ export async function deleteObject(key: string): Promise<void> {
 }
 
 export async function objectExists(key: string): Promise<boolean> {
-  if (PROVIDER === "r2" && s3Client) {
+  if (s3Client) {
     try {
       await s3Client.send(new HeadObjectCommand({
         Bucket: BUCKET,

@@ -27,5 +27,8 @@ export default defineConfig({
     url: 'http://localhost:3100',
     reuseExistingServer: false,
     timeout: 120_000,
+    // Auth.js answers every session request with a 500 unless it has a secret
+    // and trusts the host. Test-only values for this local server.
+    env: { AUTH_SECRET: 'e2e-only-not-a-real-secret', AUTH_TRUST_HOST: 'true' },
   },
 });

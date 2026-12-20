@@ -37,8 +37,13 @@ export async function GET() {
     checks.migrations = { ok: false, detail: "migration table unavailable" }
   }
 
+  // R2 is addressed by endpoint, AWS S3 by region; both need a bucket.
+  const storageEnv: Record<string, string[]> = {
+    r2: ["STORAGE_BUCKET", "STORAGE_ENDPOINT"],
+    s3: ["STORAGE_BUCKET", "STORAGE_REGION"],
+  }
   checks.storage = {
-    ok: process.env.STORAGE_PROVIDER !== "r2" || Boolean(process.env.STORAGE_BUCKET && process.env.STORAGE_ENDPOINT),
+    ok: (storageEnv[process.env.STORAGE_PROVIDER ?? ""] ?? []).every((k) => Boolean(process.env[k])),
     detail: process.env.STORAGE_PROVIDER ?? "local",
   }
 
